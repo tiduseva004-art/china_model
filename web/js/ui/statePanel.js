@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { yieldGrid, popLine, growthSpan, showPanel } from "./infoPanel.js";
 import { yearbookSection, wireAnchors, YEARBOOK_SOURCE } from "./yearbookSection.js";
 
 /**

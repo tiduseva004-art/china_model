@@ -1,4 +1,46 @@
+// Shared building blocks for the city and state panels (both render into #city-panel).
+import { esc, int, money, yieldValue } from "../format.js";
+import { icon, glyph } from "./icon.js";
 
+// Industry → a "district" glyph: SVG icons i-<key> from icons.js; these emoji are only the fallback.
+export const DISTRICT_ICON = {
+  agriculture: "🌾", mining: "⛏️", construction: "🏗️", manufacturing: "🏭", wholesale: "📦", retail: "🛍️",
+  transportation: "🚢", utilities: "⚡", information: "📡", finance: "🏦", real_estate: "🏘️", professional: "🔬",
+  management: "🏢", admin: "🗂️", education: "🎓", health: "🏥", arts: "🎭", accommodation: "🍽️", other: "🔧",
+  public_admin: "🏛️",
+};
+
+const panelEl = () => document.getElementById("city-panel");
+
+// Yield tiles; `ranks` (optional) adds "#3 of 49" under each.
+export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
+  return nation.yields
+    .map((y) => {
+      const v = yields?.[y.key];
+      const r = ranks?.[y.key];
+      const label = y.key === "gold" ? "GDP" : y.label;
+      return `<div class="yield-tile" title="${esc(y.label)}${y.key === "gold" ? " (GDP)" : ""}: ${esc(y.description || "")}">
+        <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
+        <div class="val" style="color:${esc(y.color)}">${yieldValue(y, v)}</div>
+        <div class="lbl">${esc(label)}</div>
+        ${r ? `<div class="rank" title="Rank among the ${rankOf} mapped states (1 = largest)">#${r} of ${rankOf}</div>` : ""}</div>`;
+    })
+    .join("");
+}
+
+// One "value ▲ national value" row. higherIsGood: true / false / null (neutral).
+export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
+  let cmp = "";
+  const zh = document.documentElement.lang === "zh-CN";
+  if (v != null && nv != null && nv !== 0) {
+    const ratio = v / nv;
+    const cls = Math.abs(ratio - 1) < 0.03 || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
+    const arrow = Math.abs(ratio - 1) < 0.03 ? "≈" : ratio > 1 ? "▲" : "▼";
+    const ref = zh ? "全国" : "US";
+    cmp = `<span class="cmp ${cls}">${arrow} ${ref} ${fmt(nv)}</span>`;
+  }
+  return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
+}
 
 export const gdpRow = (o) =>
   o.gdp != null

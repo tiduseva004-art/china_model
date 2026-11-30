@@ -1,7 +1,7 @@
 // 省级年鉴指标段(2024 年口径,国家统计局《中国统计年鉴 2025》)——替代原"宜居度与住房"死指标。
 // 数据链:pipeline/sources/yearbook.py(Excel 解析)→ build/states.py → states.json。
 // 港澳台不在年鉴省级表中:字段 null,面板如实显示"年鉴未列"。
-import { esc, int, money, pct } from "../format.js";
+import { esc, pct } from "../format.js";
 import { icon } from "./icon.js";
 import { statRow } from "./infoPanel.js";
 import { gdpRow } from "./infoPanel.js";

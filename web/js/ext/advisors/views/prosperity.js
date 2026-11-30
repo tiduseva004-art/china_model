@@ -134,7 +134,7 @@ export function mount(ctx) {
       const r = h.cell >= 0 ? l.rowAtCell(h.cell) : null;
       scatter.setHot(r ? r.key : null);
       affTable.setHot(r ? r.key : null);
-      if (povHist && counties) {
+      if (false && counties) {
         const c = h.cell >= 0 ? counties.rowAtCell(h.cell) : null;
         povHist.setHot(c ? povHist.binOf(c.v.poverty)?.i ?? null : null);
       }

@@ -10,7 +10,7 @@ import { frameBox } from "./frame.js";
 
 const COUNTY_LENS = {
   density: "density", income: "income", home_value: "home", median_age: "age", foreign_born: "foreign_born",
-  bachelors: "bachelors", broadband: "broadband", commute: "commute", homeownership: "homeownership", uninsured: "uninsured",
+  bachelors: "bachelors", broadband: "broadband", homeownership: "homeownership", uninsured: "uninsured",
   forest: "forest", developed: "developed",
   // county lenses: Religion Census, CDC PLACES wellbeing (id amenities), FEMA disasters, ACS veterans
   faith: "faith", faith_tradition: "faith_tradition", amenities: "amenities", disasters: "disasters", veterans_pct: "veterans",
