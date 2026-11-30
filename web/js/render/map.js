@@ -197,6 +197,7 @@ export function drawStatic(ctx, vp, w, opts) {
   ctx.clip();
   drawRivers(ctx, w, { s, Rpx, lod, lens: !!opts.lens });
   drawBorders(ctx, w, s, Rpx, !!opts.lens);
+  drawScsLines(ctx, w, s); // 南海九段线:与河流/省界同一世界坐标 transform
   ctx.restore();
 
   // 6. City tiles.
@@ -209,9 +210,6 @@ export function drawStatic(ctx, vp, w, opts) {
   upTo(Z.FOG);
   if (opts.edgeFog !== false) drawEdgeFog(ctx, vp, W, H);
   lap("fog");
-
-  // 7.5 南海九段线(世界坐标,雾层之上,资源层之下)
-  drawScsLines(ctx, w, s);
 
   // 8. Screen-space bits: resources, then the big state names.
   upTo(Z.RESOURCES);
