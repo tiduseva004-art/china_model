@@ -99,7 +99,7 @@ def build() -> None:
             "yields": {"gold": g["gdp_usd"]} if g else {"gold": None},
             "jobs": {}, "employed": (e["total"] * WAN) if e and e.get("total") else None,
             "employed_urban": (e["urban"] * WAN) if e and e.get("urban") else None,
-            "industry_split": (e["primary"], e["secondary"], e["tertiary"]) if e and e.get("total") else (None,) * 3,
+            "industry_split": (e["primary"], e["secondary"], e["tertiary"]) if e and e.get("total") else None,
             "median_income": i.get("latest") if i else None,
             "median_income_year": i.get("latest_year") if i else None,
             "median_rent": None, "home_value": None,
