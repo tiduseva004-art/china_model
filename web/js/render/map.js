@@ -197,7 +197,7 @@ export function drawStatic(ctx, vp, w, opts) {
   ctx.clip();
   drawRivers(ctx, w, { s, Rpx, lod, lens: !!opts.lens });
   drawBorders(ctx, w, s, Rpx, !!opts.lens);
-  drawScsLines(ctx, w, s); // 南海九段线:与河流/省界同一世界坐标 transform
+  drawScsLines(ctx, w, s, Rpx); // 南海九段线:与河流/省界同一世界坐标 transform
   ctx.restore();
 
   // 6. City tiles.
@@ -341,14 +341,26 @@ function drawBorders(ctx, w, s, Rpx, lens) {
   strokeSegs(ctx, w.nationLines, "rgba(255,232,160,.85)", Math.max(1.2, Math.min(3, Rpx * 0.12)) / s);
 }
 
-// 南海九段线(断续线):金色虚线,仅在水域上绘制。
-function drawScsLines(ctx, w, s) {
+// 南海九段线(断续线):醒目金色虚线,仅在水域上绘制。
+function drawScsLines(ctx, w, s, Rpx) {
   const lines = w.raw.scs_lines;
   if (!lines || !lines.length) return;
   ctx.save();
-  ctx.strokeStyle = "rgba(201, 164, 92, 0.75)";
-  ctx.lineWidth = Math.max(1.5, Math.min(3, 22 * 0.08)) / s;
-  ctx.setLineDash([18 / s, 12 / s]);
+  ctx.strokeStyle = "rgba(230, 193, 110, 0.95)";
+  ctx.lineWidth = Math.max(2.5, Math.min(5, Rpx * 0.22)) / s;
+  ctx.setLineDash([30 / s, 20 / s]);
+  ctx.lineCap = "round";
+  // 海面上加深色描边增强对比(先粗深后细金,双描)
+  ctx.save();
+  ctx.strokeStyle = "rgba(10, 20, 40, 0.55)";
+  ctx.lineWidth = (Math.max(2.5, Math.min(5, Rpx * 0.22)) + Math.max(1.5, Rpx * 0.1)) / s;
+  for (const [x1, y1, x2, y2] of lines) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  ctx.restore();
   for (const [x1, y1, x2, y2] of lines) {
     ctx.beginPath();
     ctx.moveTo(x1, y1);
