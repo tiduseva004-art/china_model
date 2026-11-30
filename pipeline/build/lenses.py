@@ -242,27 +242,7 @@ def build() -> None:
     yb_temp = yb.get("temp") or {}
     yb_precip = yb.get("precip") or {}
 
-    def city_climate_fill(data_dict, field):
-        """城市气候数据 → 每格值数组(城市格+邻格有值,其余 null;水格清 null)。"""
-        vals = [None] * N
-        for c in cities:
-            name = c["name"]
-            v = data_dict.get(name, {}).get(field)
-            if v is not None:
-                cell = c.get("cell")
-                if cell is not None and 0 <= cell < N:
-                    vals[cell] = v
-                    cr, cc = cell // grid.cols, cell % grid.cols
-                    for dr, dc in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                        rr, cc2 = cr + dr, cc + dc
-                        if 0 <= rr < grid.rows and 0 <= cc2 < grid.cols:
-                            vals[rr * grid.cols + cc2] = v
-        # 清除非中国陆地格的值
-        for i in range(N):
-            if owner[i] < 0:
-                vals[i] = None
-        return vals
-
+    
     # 年平均气温(°C) — IDW 反距离加权插值:36 站实测 → 全部 378 城
     yb_temp_data = {nm: d.get("annual") for nm, d in yb_temp.items() if d.get("annual") is not None}
     temp_station_pos = []
