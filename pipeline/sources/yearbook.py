@@ -39,6 +39,16 @@ FILES = {
     "precip": "8-6_主要城市降水量(2024年).xlsx",
     "farmland": "8-19_分地区耕地面积.xlsx",
     "forest": "8-21_分地区森林资源情况.xlsx",
+    "fiscal_in": "7-5_分地区一般公共预算收入(2024年).xlsx",
+    "fiscal_out": "7-6_分地区一般公共预算支出(2024年).xlsx",
+    "trade": "11-8_分地区货物进出口总额(2024年).xlsx",
+    "electricity": "9-14_分地区用电量.xlsx",
+    "consumption": "6-20_分地区居民人均消费支出.xlsx",
+    "patents": "20-20_分地区国内三种专利申请数和授权数(2024年).xlsx",
+    "freight": "16-13_分地区货运量(2024年).xlsx",
+    "city_fac": "25-12_分地区城市设施水平(2024年).xlsx",
+    "income_urban": "6-24_分地区城镇居民人均可支配收入.xlsx",
+    "income_rural": "6-30_分地区农村居民人均可支配收入.xlsx",
 }
 
 # 年鉴行名含全角/半角空格（"北  京"），剥掉所有空白
@@ -248,6 +258,58 @@ class Yearbook(Source):
         data["forest"] = {nm: {
             "forest_land": _num(_g(r, 1)), "forest_area": _num(_g(r, 2)),
             "coverage": _num(_g(r, 4)),
+        } for nm, r in _rows(raw, skip=("全国",))}
+
+        # 7-5/7-6 一般公共预算收入/支出（亿元,2024）: c2(index1) = 地方合计,c1 是地区名
+        raw = read_first_sheet(rd / FILES["fiscal_in"])
+        data["fiscal_in"] = {nm: {"total": _num(_g(r, 1))} for nm, r in _rows(raw, skip=("全国", "地方合计"))}
+        raw = read_first_sheet(rd / FILES["fiscal_out"])
+        data["fiscal_out"] = {nm: {"total": _num(_g(r, 1))} for nm, r in _rows(raw, skip=("全国", "地方合计"))}
+
+        # 11-8 货物进出口总额（亿元,按收发货人所在地）: index1=进出口, index2=出口
+        raw = read_first_sheet(rd / FILES["trade"])
+        data["trade"] = {nm: {
+            "total": _num(_g(r, 1)), "export": _num(_g(r, 2)),
+        } for nm, r in _rows(raw, skip=("全国", "地方合计"))}
+
+        # 9-14 用电量（亿千瓦时）: c2-c9 = 1995-2024 序列
+        raw = read_first_sheet(rd / FILES["electricity"])
+        data["electricity"] = {nm: {
+            str(y): _num(_g(r, k + 1))
+            for k, y in enumerate((1995, 2000, 2005, 2010, 2015, 2020, 2023, 2024))
+        } for nm, r in _rows(raw, skip=("全国",))}
+
+        # 6-20 居民人均消费支出（元）: c2-c8 = 2018-2024
+        raw = read_first_sheet(rd / FILES["consumption"])
+        data["consumption"] = {nm: {
+            str(y): _num(_g(r, k + 1)) for k, y in enumerate(range(2018, 2025))
+        } for nm, r in _rows(raw, skip=("全国",))}
+
+        # 20-20 专利（件,2024）: index1=申请合计, index5=授权合计
+        raw = read_first_sheet(rd / FILES["patents"])
+        data["patents"] = {nm: {
+            "applied": _num(_g(r, 1)), "granted": _num(_g(r, 5)),
+        } for nm, r in _rows(raw, skip=("全国", "地方合计"))}
+
+        # 16-13 货运量（万吨,2024）: index1=合计
+        raw = read_first_sheet(rd / FILES["freight"])
+        data["freight"] = {nm: {"total": _num(_g(r, 1))} for nm, r in _rows(raw, skip=("全国", "地方合计"))}
+
+        # 25-12 城市设施水平（2024）: index1=供水%, 2=燃气%, 3=人均道路㎡, 4=人均公园绿地㎡, 5=每万人公厕座
+        raw = read_first_sheet(rd / FILES["city_fac"])
+        data["city_fac"] = {nm: {
+            "water": _num(_g(r, 1)), "gas": _num(_g(r, 2)), "road": _num(_g(r, 3)),
+            "park": _num(_g(r, 4)), "toilet": _num(_g(r, 5)),
+        } for nm, r in _rows(raw, skip=("全国", "地方合计"))}
+
+        # 6-24/6-30 城镇/农村居民人均可支配收入（元）: c2-c8 = 2018-2024
+        raw = read_first_sheet(rd / FILES["income_urban"])
+        data["income_urban"] = {nm: {
+            str(y): _num(_g(r, k + 1)) for k, y in enumerate(range(2018, 2025))
+        } for nm, r in _rows(raw, skip=("全国",))}
+        raw = read_first_sheet(rd / FILES["income_rural"])
+        data["income_rural"] = {nm: {
+            str(y): _num(_g(r, k + 1)) for k, y in enumerate(range(2018, 2025))
         } for nm, r in _rows(raw, skip=("全国",))}
 
         sizes = {k: len(v) for k, v in data.items()}

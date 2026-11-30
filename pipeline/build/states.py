@@ -47,9 +47,20 @@ def build() -> None:
         beds = yb.get("beds") or {}
         opd = yb.get("outpatient") or {}
         onl = yb.get("online_retail") or {}
+        fiscal_in = yb.get("fiscal_in") or {}       # 7-5 一般公共预算收入（亿元）
+        fiscal_out = yb.get("fiscal_out") or {}     # 7-6 一般公共预算支出（亿元）
+        trade = yb.get("trade") or {}               # 11-8 货物进出口（亿元）
+        electricity = yb.get("electricity") or {}   # 9-14 用电量（亿千瓦时序列）
+        consumption = yb.get("consumption") or {}   # 6-20 居民人均消费支出（元序列）
+        patents = yb.get("patents") or {}           # 20-20 专利（件）
+        freight = yb.get("freight") or {}           # 16-13 货运量（万吨）
+        city_fac = yb.get("city_fac") or {}         # 25-12 城市设施水平
+        income_urban = yb.get("income_urban") or {} # 6-24 城镇人均可支配收入（元序列）
+        income_rural = yb.get("income_rural") or {} # 6-30 农村人均可支配收入（元序列）
     except FileNotFoundError:
         emp = inc = age = edu = ui = pop_series = incsrc = gdp24 = {}
         hsg = edc = eds = edj = edp = beds = opd = onl = {}
+        fiscal_in = fiscal_out = trade = electricity = consumption = patents = freight = city_fac = income_urban = income_rural = {}
         print("    （yearbook_2025 未处理，年鉴指标为 null）")
 
     out, missing = [], []
@@ -63,6 +74,11 @@ def build() -> None:
         pops_yb, src, g24 = pop_series.get(name), incsrc.get(name), gdp24.get(name)
         _hs, _edc, _eds, _edj, _edp = hsg.get(name), edc.get(name), eds.get(name), edj.get(name), edp.get(name)
         _beds, _opd, _onl = beds.get(name), opd.get(name), onl.get(name)
+        _fi, _fo = fiscal_in.get(name), fiscal_out.get(name)
+        _tr, _el, _cs, _pt, _fr, _cf = (trade.get(name), electricity.get(name),
+                                         consumption.get(name), patents.get(name),
+                                         freight.get(name), city_fac.get(name))
+        _iu, _ir = income_urban.get(name), income_rural.get(name)
         if p is None:
             missing.append(name)
             pop = None
@@ -138,6 +154,21 @@ def build() -> None:
                 "growth": (_onl["growth"] / 100) if _onl and _onl.get("growth") is not None else None,
                 "goods": _onl["goods"] * 1e8 / 7.1429 if _onl and _onl.get("goods") else None,
             } if _onl else None),
+            # —— 年鉴扩展二批（2024）:财政/外贸/用电/消费/专利/货运/城市设施/城乡收入 ——
+            "fiscal_in": (_fi["total"] * 1e8 / 7.1429) if _fi and _fi.get("total") else None,
+            "fiscal_out": (_fo["total"] * 1e8 / 7.1429) if _fo and _fo.get("total") else None,
+            "trade_total": (_tr["total"] * 1e8 / 7.1429) if _tr and _tr.get("total") else None,
+            "electricity_2024": (_el.get("2024")) if _el else None,        # 亿千瓦时
+            "consumption_pc": (_cs.get("2024")) if _cs else None,          # 元
+            "patents_granted": (_pt.get("granted")) if _pt else None,      # 件
+            "freight": (_fr.get("total")) if _fr else None,                # 万吨
+            "city_facility": ({
+                "water_pct": _cf.get("water"), "gas_pct": _cf.get("gas"),
+                "road_pc": _cf.get("road"), "park_pc": _cf.get("park"),
+                "toilet_wan": _cf.get("toilet"),
+            } if _cf else None),
+            "income_urban": (_iu.get("2024")) if _iu else None,            # 元
+            "income_rural": (_ir.get("2024")) if _ir else None,            # 元
             "gdp": g["gdp_usd"] if g else None,
             "gdp_year": 2025 if g else None,
             "growth": g["growth"] if g else None,

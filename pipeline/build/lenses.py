@@ -357,15 +357,137 @@ def build() -> None:
         "values": forest_vals,
     })
 
+    # --- 年鉴扩展二批:8 个省级镜头(财政/外贸/用电/消费/专利/货运/城市设施/城乡收入) -----------------
+
+    # 财政自给率 = 一般公共预算收入 ÷ 支出
+    fiscal_vals = province_fill(lambda s: (s["fiscal_in"] / s["fiscal_out"])
+                                if s.get("fiscal_in") and s.get("fiscal_out") else None)
+    lenses.append({
+        "id": "fiscal_ratio", "name": "财政自给率",
+        "icon": "y-gold", "emoji": "💰",
+        "description": "一般公共预算收入 ÷ 支出(年鉴 7-5/7-6,2024)。>100% 自给有余(上缴中央);<100% 靠转移支付(西藏约 10%)。",
+        "unit": "%", "format": "pct", "scale": "linear", "higher_is": "good",
+        "ramp": ["#c9414a", "#e0b540", "#9fd76a"],
+        "domain": domain_of(fiscal_vals),
+        "source": "yearbook_2025",
+        "values": fiscal_vals,
+    })
+
+    # 外贸依存度 = 货物进出口 ÷ GDP
+    trade_vals = province_fill(lambda s: (s["trade_total"] / s["yields"]["gold"])
+                               if s.get("trade_total") and s.get("yields", {}).get("gold") else None)
+    lenses.append({
+        "id": "trade_ratio", "name": "外贸依存度",
+        "icon": "y-gold", "emoji": "🚢",
+        "description": "货物进出口总额 ÷ GDP(年鉴 11-8,2024)。沿海经济外向型 >60%(上海/广东);内陆内需型 <15%。",
+        "unit": "%", "format": "pct", "scale": "linear", "higher_is": "neutral",
+        "ramp": ["#f5f0e1", "#7aa0c9", "#1b4266"],
+        "domain": domain_of(trade_vals),
+        "source": "yearbook_2025",
+        "values": trade_vals,
+    })
+
+    # 人均用电量 = 全社会用电量 ÷ 人口(kWh/人)
+    el_vals = province_fill(lambda s: (s["electricity_2024"] * 1e8 / s["population"])
+                            if s.get("electricity_2024") and s.get("population") else None)
+    lenses.append({
+        "id": "electricity_pc", "name": "人均用电量",
+        "icon": "y-gold", "emoji": "⚡",
+        "description": "全社会用电量 ÷ 常住人口(年鉴 9-14,2024,kWh/人)——经济活跃度与工业化水平的物理代理,数据难以虚报。",
+        "unit": "kWh", "format": "int", "scale": "linear", "higher_is": "neutral",
+        "ramp": ["#f5f0e1", "#e0b540", "#c9414a"],
+        "domain": domain_of(el_vals),
+        "source": "yearbook_2025",
+        "values": el_vals,
+    })
+
+    # 居民消费率 = 人均消费支出 ÷ 人均可支配收入
+    cons_vals = province_fill(lambda s: (s["consumption_pc"] / s["median_income"])
+                              if s.get("consumption_pc") and s.get("median_income") else None)
+    lenses.append({
+        "id": "consumption_rate", "name": "居民消费率",
+        "icon": "l-income", "emoji": "🛒",
+        "description": "居民人均消费支出 ÷ 人均可支配收入(年鉴 6-20/6-18,2024)。高=内需消费型;低=高储蓄。全国约 70%。",
+        "unit": "%", "format": "pct", "scale": "linear", "higher_is": "neutral",
+        "ramp": ["#1b4266", "#7aa0c9", "#e0b540"],
+        "domain": domain_of(cons_vals),
+        "source": "yearbook_2025",
+        "values": cons_vals,
+    })
+
+    # 创新密度 = 每万人专利授权量
+    pat_vals = province_fill(lambda s: (s["patents_granted"] / (s["population"] / 1e4))
+                             if s.get("patents_granted") and s.get("population") else None)
+    lenses.append({
+        "id": "patents_per_wan", "name": "创新密度",
+        "icon": "l-school", "emoji": "💡",
+        "description": "每万常住人口专利授权量(年鉴 20-20,2024,件/万人)。广东/江苏/浙江领先——科教镜头的产业端互补。",
+        "unit": "件/万人", "format": "int", "scale": "linear", "higher_is": "good",
+        "ramp": ["#f5f0e1", "#e0b540", "#c9414a"],
+        "domain": domain_of(pat_vals),
+        "source": "yearbook_2025",
+        "values": pat_vals,
+    })
+
+    # 人均货运量 = 货运量 ÷ 人口(吨/人)
+    fr_vals = province_fill(lambda s: (s["freight"] * 1e4 / s["population"])
+                            if s.get("freight") and s.get("population") else None)
+    lenses.append({
+        "id": "freight_pc", "name": "人均货运量",
+        "icon": "y-gold", "emoji": "🚛",
+        "description": "货运量 ÷ 常住人口(年鉴 16-13,2024,吨/人)。资源省异常突出(山西/内蒙古煤炭)——本身即产业结构的洞察。",
+        "unit": "吨", "format": "int", "scale": "linear", "higher_is": "neutral",
+        "ramp": ["#f5f0e1", "#7aa0c9", "#1b4266"],
+        "domain": domain_of(fr_vals),
+        "source": "yearbook_2025",
+        "values": fr_vals,
+    })
+
+    # 人均城市道路面积(25-12 直接给值 ㎡/人)
+    road_vals = province_fill(lambda s: ((s.get("city_facility") or {}).get("road_pc")))
+    lenses.append({
+        "id": "road_pc", "name": "人均城市道路",
+        "icon": "pop", "emoji": "🛣️",
+        "description": "城市人均道路面积(年鉴 25-12,2024,㎡/人)——城市基础设施与宜居度指标。",
+        "unit": "㎡/人", "format": "float", "scale": "linear", "higher_is": "good",
+        "ramp": ["#c9414a", "#e0b540", "#9fd76a"],
+        "domain": domain_of(road_vals),
+        "source": "yearbook_2025",
+        "values": road_vals,
+    })
+
+    # 城乡收入比 = 城镇 ÷ 农村居民人均可支配收入
+    ur_vals = province_fill(lambda s: (s["income_urban"] / s["income_rural"])
+                            if s.get("income_urban") and s.get("income_rural") else None)
+    lenses.append({
+        "id": "urban_rural_ratio", "name": "城乡收入比",
+        "icon": "l-income", "emoji": "⚖️",
+        "description": "城镇 ÷ 农村居民人均可支配收入(年鉴 6-24/6-30,2024)。天津最低(约 1.8)城乡最均衡;甘肃最高(约 3.4)差距最大。",
+        "unit": "倍", "format": "float", "scale": "linear", "higher_is": "bad",
+        "ramp": ["#9fd76a", "#e0b540", "#c9414a"],
+        "domain": domain_of(ur_vals),
+        "source": "yearbook_2025",
+        "values": ur_vals,
+    })
+
     # --- groups ---------------------------------------------------------------------------
     groups = [
         {"id": "population", "name": "人口", "icon": "pop"},
         {"id": "economy", "name": "经济", "icon": "y-gold"},
+        {"id": "fiscal", "name": "财政", "icon": "y-gold"},
         {"id": "livelihood", "name": "民生", "icon": "l-income"},
         {"id": "education", "name": "科教", "icon": "l-school"},
+        {"id": "nature", "name": "自然", "icon": "terrain"},
     ]
     group_of = {"density": "population", "gdp_pc": "economy", "income": "livelihood",
-                "home_price": "economy", "college_density": "education"}
+                "home_price": "economy", "college_density": "education",
+                "elevation": "nature", "terrain": "nature",
+                "temperature": "nature", "precipitation": "nature",
+                "farmland": "nature", "forest_coverage": "nature",
+                "fiscal_ratio": "fiscal", "trade_ratio": "economy",
+                "electricity_pc": "economy", "consumption_rate": "livelihood",
+                "patents_per_wan": "education", "freight_pc": "economy",
+                "road_pc": "livelihood", "urban_rural_ratio": "livelihood"}
     for l in lenses:
         l["group"] = group_of.get(l["id"], "economy")
 
