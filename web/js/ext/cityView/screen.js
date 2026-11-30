@@ -300,6 +300,38 @@ function province(m) {
         "（少儿+老人）÷ 劳动年龄人口：抚养越重，本地消费与财政压力越大。", 
         st.age_old != null ? `其中老年抚养 ${pct(st.age_old, 1)}` : "")}
     </div>
+    ${(st.fiscal_in != null || st.trade_total != null || st.electricity_2024 != null || st.consumption_pc != null) ? `
+    <h4 class="cv-h4">财政 · 外贸 · 产业活力（2024，年鉴扩展）</h4>
+    <div class="cv-stats">
+      ${st.fiscal_in != null && st.fiscal_out != null ? stat("y-gold", "💰", "财政自给率",
+        pct(st.fiscal_in / st.fiscal_out, 1), (x) => x,
+        "一般公共预算收入 ÷ 支出（7-5/7-6 表）：>100% 自给有余上缴中央；<100% 靠中央转移支付。",
+        `收入 ${renminbi(st.fiscal_in)}`) : ""}
+      ${st.trade_total != null && st.gdp ? stat(null, "🚢", "外贸依存度",
+        pct(st.trade_total / st.gdp, 1), (x) => x,
+        "货物进出口总额 ÷ GDP（11-8 表）：沿海 >60%，内陆 <15%。",
+        `进出口 ${renminbi(st.trade_total)}`) : ""}
+      ${st.electricity_2024 != null && st.population ? stat(null, "⚡", "人均用电量",
+        `${Math.round(st.electricity_2024 * 1e8 / st.population).toLocaleString("zh-CN")} kWh`, (x) => x,
+        "全社会用电量 ÷ 常住人口（9-14 表）：经济活跃度的物理代理，数据难以虚报。",
+        `全省 ${st.electricity_2024.toFixed(0)} 亿千瓦时`) : ""}
+      ${st.consumption_pc != null ? stat("l-income", "🛒", "居民人均消费支出",
+        `¥${Math.round(st.consumption_pc).toLocaleString("zh-CN")}`, (x) => x,
+        "居民人均消费支出（6-20 表）；÷ 可支配收入即消费率：高=内需消费型，低=高储蓄。",
+        st.median_income ? `消费率 ${pct(st.consumption_pc / st.median_income, 0)}` : "") : ""}
+      ${st.patents_granted != null && st.population ? stat("l-school", "💡", "专利授权",
+        `${st.patents_granted.toLocaleString("zh-CN")} 件`, (x) => x,
+        "专利授权量（20-20 表）：科教资源向产业创新的转化。",
+        `每万人 ${(st.patents_granted / (st.population / 1e4)).toFixed(1)} 件`) : ""}
+      ${st.income_urban != null && st.income_rural != null ? stat(null, "⚖️", "城乡收入比",
+        `${(st.income_urban / st.income_rural).toFixed(2)} : 1`, (x) => x,
+        "城镇 ÷ 农村居民人均可支配收入（6-24/6-30 表）：越接近 1 城乡越均衡。天津约 1.8 最低，甘肃约 3.4 最高。",
+        `城镇 ¥${Math.round(st.income_urban / 1e3) / 10}K · 农村 ¥${Math.round(st.income_rural / 1e3) / 10}K`) : ""}
+      ${st.city_facility && st.city_facility.road_pc != null ? stat("pop", "🛣️", "人均城市道路",
+        `${st.city_facility.road_pc.toFixed(1)} ㎡`, (x) => x,
+        "城市人均道路面积（25-12 表）：城市基础设施与宜居度。",
+        st.city_facility.park_pc != null ? `人均公园绿地 ${st.city_facility.park_pc.toFixed(1)} ㎡` : "") : ""}
+    </div>` : ""}
     ${emp && emp[0] != null ? `
       <h4 class="cv-h4">全省就业三次产业（万人）</h4>
       <div class="cv-inds">

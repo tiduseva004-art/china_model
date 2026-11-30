@@ -130,6 +130,101 @@ function incomeSourceHtml(st) {
         <div class="bar"><i style="width:${(v * 100).toFixed(0)}%;background:${color}"></i></div></div>`).join("")}`;
 }
 
+// 财政与对外(7-5/7-6/11-8)
+function fiscalTradeHtml(st) {
+  if (st.fiscal_in == null && st.trade_total == null) return "";
+  const rows = [];
+  if (st.fiscal_in != null && st.fiscal_out != null) {
+    const r = st.fiscal_in / st.fiscal_out;
+    rows.push(`<div class="stat-row" title="一般公共预算收入 ÷ 支出(7-5/7-6 表):>100% 自给有余、上缴中央;<100% 靠中央转移支付。西藏约 10%,上海/广东/浙江领先。">
+      <span class="sl">${icon("y-gold", "💰", { size: 14 })}财政自给率（2024）</span>
+      <span><b>${pct(r, 1)}</b>${r >= 1 ? '<span class="cmp good">自给有余</span>' : '<span class="cmp bad">需转移支付</span>'}</span></div>`);
+    rows.push(`<div class="stat-row"><span class="sl">${icon(null, "🧾", { size: 14 })}预算收入 / 支出</span>
+      <span><b>${renminbi(st.fiscal_in)}</b><span class="cmp">支出 ${renminbi(st.fiscal_out)}</span></span></div>`);
+  }
+  if (st.trade_total != null && st.gdp) {
+    const dep = st.trade_total / st.gdp;
+    rows.push(`<div class="stat-row" title="货物进出口总额 ÷ GDP(11-8 表):沿海经济外向型 >60%(上海/广东);内陆内需型 <15%。">
+      <span class="sl">${icon(null, "🚢", { size: 14 })}外贸依存度（2024）</span>
+      <span><b>${pct(dep, 1)}</b><span class="cmp">进出口 ${renminbi(st.trade_total)}</span></span></div>`);
+  }
+  return `<h4 class="sp-h4"${h4id("fiscal")}>财政与对外（2024）</h4>${rows.join("")}`;
+}
+
+// 产业活力(9-14 用电 / 16-13 货运 / 20-20 专利)
+function vitalityHtml(st, n) {
+  const rows = [];
+  if (st.electricity_2024 != null && st.population != null) {
+    const pc = st.electricity_2024 * 1e8 / st.population;
+    const npc = n.population ? (n.electricity_2024 || 0) * 1e8 / n.population : null;
+    rows.push(`<div class="stat-row" title="全社会用电量 ÷ 常住人口(9-14 表):经济活跃度与工业化水平的物理代理,数据难以虚报。">
+      <span class="sl">${icon(null, "⚡", { size: 14 })}人均用电量（2024）</span>
+      <span><b>${Math.round(pc).toLocaleString("zh-CN")} kWh</b>${npc ? statRowCmp(pc, npc, null) : ""}</span></div>`);
+    rows.push(`<div class="stat-row"><span class="sl">${icon(null, "🔌", { size: 14 })}全社会用电量</span><span><b>${st.electricity_2024.toFixed(0)} 亿千瓦时</b></span></div>`);
+  }
+  if (st.freight != null) {
+    const pc = st.population ? st.freight * 1e4 / st.population : null;
+    rows.push(`<div class="stat-row" title="货运量(16-13 表):资源省异常突出(山西/内蒙古煤炭)——本身即产业结构的洞察。">
+      <span class="sl">${icon(null, "🚛", { size: 14 })}货运量（2024）</span>
+      <span><b>${st.freight.toLocaleString("zh-CN")} 万吨</b>${pc != null ? `<span class="cmp">人均 ${pc.toFixed(0)} 吨</span>` : ""}</span></div>`);
+  }
+  if (st.patents_granted != null && st.population != null) {
+    const perWan = st.patents_granted / (st.population / 1e4);
+    rows.push(`<div class="stat-row" title="专利授权量(20-20 表):广东/江苏/浙江领先——科教资源向产业创新的转化。">
+      <span class="sl">${icon("l-school", "💡", { size: 14 })}专利授权（2024）</span>
+      <span><b>${st.patents_granted.toLocaleString("zh-CN")} 件</b><span class="cmp">每万人 ${perWan.toFixed(1)} 件</span></span></div>`);
+  }
+  return rows.length ? `<h4 class="sp-h4"${h4id("vital")}>产业活力（2024）</h4>${rows.join("")}` : "";
+}
+
+// 消费与城乡(6-20/6-24/6-30)
+function consumptionHtml(st, n) {
+  const rows = [];
+  if (st.consumption_pc != null) {
+    const rate = st.median_income ? st.consumption_pc / st.median_income : null;
+    rows.push(`<div class="stat-row" title="居民人均消费支出(6-20 表);消费率 = 支出 ÷ 可支配收入:高=内需消费型,低=高储蓄。全国约 70%。">
+      <span class="sl">${icon("l-income", "🛒", { size: 14 })}居民人均消费支出（2024）</span>
+      <span><b>¥${Math.round(st.consumption_pc).toLocaleString("zh-CN")}</b>${rate != null ? `<span class="cmp">消费率 ${pct(rate, 0)}</span>` : ""}</span></div>`);
+  }
+  if (st.income_urban != null && st.income_rural != null) {
+    const r = st.income_urban / st.income_rural;
+    const cls = r <= 2.2 ? "good" : r >= 2.8 ? "bad" : "";
+    rows.push(`<div class="stat-row" title="城镇 ÷ 农村居民人均可支配收入(6-24/6-30 表):天津最低(约 1.8)城乡最均衡;甘肃最高(约 3.4)。">
+      <span class="sl">${icon(null, "⚖️", { size: 14 })}城乡收入比（2024）</span>
+      <span><b>${r.toFixed(2)} : 1</b><span class="cmp ${cls}">城镇 ¥${Math.round(st.income_urban / 1e4 * 10) / 10}K · 农村 ¥${Math.round(st.income_rural / 1e4 * 10) / 10}K</span></span></div>`);
+  }
+  return rows.length ? `<h4 class="sp-h4"${h4id("cons")}>消费与城乡（2024）</h4>${rows.join("")}` : "";
+}
+
+// 城市设施(25-12)
+function cityFacilityHtml(st) {
+  const cf = st.city_facility;
+  if (!cf) return "";
+  const rows = [];
+  if (cf.road_pc != null) {
+    rows.push(`<div class="stat-row" title="城市人均道路面积(25-12 表):城市基础设施与宜居度指标。">
+      <span class="sl">${icon(null, "🛣️", { size: 14 })}人均城市道路（2024）</span><span><b>${cf.road_pc.toFixed(1)} ㎡</b></span></div>`);
+  }
+  if (cf.park_pc != null) {
+    rows.push(`<div class="stat-row" title="城市人均公园绿地面积(25-12 表)。">
+      <span class="sl">${icon("l-forest", "🌳", { size: 14 })}人均公园绿地（2024）</span><span><b>${cf.park_pc.toFixed(1)} ㎡</b></span></div>`);
+  }
+  if (cf.water_pct != null || cf.gas_pct != null) {
+    rows.push(`<div class="stat-row"><span class="sl">${icon(null, "🚰", { size: 14 })}供水 / 燃气普及率</span>
+      <span><b>${cf.water_pct != null ? pct(cf.water_pct / 100, 0) : "–"}</b><span class="cmp">燃气 ${cf.gas_pct != null ? pct(cf.gas_pct / 100, 0) : "–"}</span></span></div>`);
+  }
+  return rows.length ? `<h4 class="sp-h4"${h4id("urban")}>城市设施（2024）</h4>${rows.join("")}` : "";
+}
+
+// statRow 式对照小块(供 vitalityHtml 用)
+function statRowCmp(v, nv, fmt) {
+  if (nv == null || !nv) return "";
+  const ratio = v / nv;
+  const cls = Math.abs(ratio - 1) < 0.03 ? "" : ratio > 1 ? "good" : "bad";
+  const arrow = Math.abs(ratio - 1) < 0.03 ? "≈" : ratio > 1 ? "▲" : "▼";
+  return `<span class="cmp ${cls}">${arrow} 全国 ${fmt ? fmt(nv) : Math.round(nv).toLocaleString("zh-CN")}</span>`;
+}
+
 // 小节锚点:h4 生成 id,顶部 chips 点击滚动(h4 id 前缀)
 const SEC_PREFIX = "yb-sec-";
 function anchorChips(defs) {
@@ -151,7 +246,9 @@ export function yearbookSection(st, n) {
   const any = st.median_income != null || st.employed != null ||
     st.age_dependency != null || st.education || st.unemployment_insured != null ||
     st.population_2024 != null || st.industry_gdp || st.edu_schools || st.health ||
-    st.housing_invest != null || st.online_retail;
+    st.housing_invest != null || st.online_retail || st.fiscal_in != null ||
+    st.trade_total != null || st.electricity_2024 != null || st.consumption_pc != null ||
+    st.patents_granted != null || st.city_facility;
   if (!any) {
     return `<p class="muted">本省不在《中国统计年鉴 2025》省级表中（港澳台），相关指标未列。</p>${gdpRow(st)}`;
   }
@@ -191,9 +288,10 @@ export function yearbookSection(st, n) {
   }
   const NAV = [
     ["econ", "经济与行业"], ["emp", "就业"], ["income", "收入来源"],
-    ["edu", "教育构成"], ["school", "在校生"], ["health", "医疗"],
+    ["fiscal", "财政对外"], ["vital", "产业活力"], ["cons", "消费城乡"],
+    ["edu", "教育构成"], ["school", "在校生"], ["health", "医疗"], ["urban", "城市设施"],
   ];
-  return `${anchorChips(NAV)}${parts.join("")}${industryGdpHtml(st)}${industrySplitHtml(st)}${incomeSourceHtml(st)}${educationHtml(st)}${eduSchoolsHtml(st)}${healthHtml(st)}${gdpRow(st)}`;
+  return `${anchorChips(NAV)}${parts.join("")}${industryGdpHtml(st)}${fiscalTradeHtml(st)}${vitalityHtml(st, n)}${industrySplitHtml(st)}${incomeSourceHtml(st)}${consumptionHtml(st, n)}${educationHtml(st)}${eduSchoolsHtml(st)}${healthHtml(st)}${cityFacilityHtml(st)}${gdpRow(st)}`;
 }
 
 export { wireAnchors };
