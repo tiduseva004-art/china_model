@@ -38,6 +38,13 @@ export function initHelp() {
       <section><h3>${title}</h3>${rows.map(([keys, what]) => `
         <div class="help-row"><span class="keys">${keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span><span>${what}</span></div>`).join("")}
       </section>`).join("")}</div>
+    <div class="help-disclaimer" role="note" style="margin:14px 0 10px;padding:10px 12px;border:1px solid rgba(201,164,92,.4);border-radius:8px;background:rgba(201,164,92,.08);font-size:12.5px;line-height:1.7">
+      <b style="color:#c9a45c">🎮 游戏化模拟声明</b><br>
+      本作品是一款基于公开统计数据构建的<b>策略游戏式交互地图</b>，属于<b>游戏化模拟与可视化科普</b>，<b>不代表真实国土面积，不构成任何行政区划或边界的主张依据</b>。
+      六边形网格为游戏化抽象表达（单格约 25 km），地图投影、格网覆盖与界线绘制（含南海诸岛与断续线示意）均为示意画法，与实际地理存在简化与偏差。
+      所有数字均标注公开出处（详见<b>年鉴</b>与<b>来源</b>面板），跨年与估算口径已在对应位置说明。
+      相关勘误之处，恳请批评指正——欢迎通过 GitHub 提交 Issue 或数据修正建议，我们将持续校订。
+    </div>
     <p class="help-foot">每个数字都来自公开数据：打开 <b>年鉴</b> 查看出处。
       地址栏的链接始终可以重新打开当前视图。
       本项目基于 usaciv（MIT）架构，源码随项目目录分发。</p>`;
