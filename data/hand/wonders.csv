@@ -1,0 +1,43 @@
+id,name,short,kind,rule,rank,lon,lat,metric_label,metric_value,metric_year
+whs-great-wall,长城,长城,landmark,world_heritage,1,116.02,40.36,列入年份,1987,1987
+whs-forbidden-city,北京故宫,故宫,landmark,world_heritage,2,116.39,39.91,列入年份,1987,1987
+whs-mogao,莫高窟,莫高窟,monument,world_heritage,3,94.80,40.04,列入年份,1987,1987
+whs-terracotta,秦始皇陵及兵马俑坑,兵马俑,monument,world_heritage,4,109.28,34.39,列入年份,1987,1987
+whs-potala,布达拉宫历史建筑群,布达拉宫,landmark,world_heritage,5,91.12,29.66,列入年份,1994,1994
+whs-confucius,曲阜孔庙孔林孔府,孔庙,landmark,world_heritage,6,116.99,35.60,列入年份,1994,1994
+whs-pingyao,平遥古城,平遥古城,landmark,world_heritage,7,112.19,37.20,列入年份,1997,1997
+whs-suzhou,苏州古典园林,苏州园林,landmark,world_heritage,8,120.62,31.32,列入年份,1997,1997
+whs-summer-palace,颐和园,颐和园,landmark,world_heritage,9,116.27,39.99,列入年份,1998,1998
+whs-temple-heaven,天坛,天坛,monument,world_heritage,10,116.41,39.88,列入年份,1998,1998
+whs-dazu,大足石刻,大足石刻,monument,world_heritage,11,105.70,29.70,列入年份,1999,1999
+whs-longmen,龙门石窟,龙门石窟,monument,world_heritage,12,112.47,34.56,列入年份,2000,2000
+whs-yungang,云冈石窟,云冈石窟,monument,world_heritage,13,113.14,40.11,列入年份,2001,2001
+whs-lijiang,丽江古城,丽江古城,landmark,world_heritage,14,100.23,26.90,列入年份,1997,1997
+whs-kaiping,开平碉楼与村落,开平碉楼,landmark,world_heritage,15,112.40,22.40,列入年份,2007,2007
+whs-fujian-tulou,福建土楼,福建土楼,landmark,world_heritage,16,116.90,24.70,列入年份,2008,2008
+whs-wudang,武当山古建筑群,武当山,landmark,world_heritage,17,111.00,32.40,列入年份,1994,1994
+whs-liangzhu,良渚古城遗址,良渚古城,monument,world_heritage,18,120.00,30.40,列入年份,2019,2019
+whs-quanzhou,泉州：宋元中国的世界海洋商贸中心,泉州古城,landmark,world_heritage,19,118.58,24.90,列入年份,2021,2021
+whs-taishan,泰山,泰山,natural,world_heritage,1,117.10,36.25,列入年份,1987,1987
+whs-huangshan,黄山,黄山,natural,world_heritage,2,118.17,30.13,列入年份,1990,1990
+whs-jiuzhaigou,九寨沟风景名胜区,九寨沟,natural,world_heritage,3,103.92,33.26,列入年份,1992,1992
+whs-huanglong,黄龙风景名胜区,黄龙,natural,world_heritage,4,103.83,32.75,列入年份,1992,1992
+whs-wulingyuan,武陵源风景名胜区,张家界,natural,world_heritage,5,110.55,29.35,列入年份,1992,1992
+whs-three-rivers,三江并流保护区,三江并流,natural,world_heritage,6,98.70,27.50,列入年份,2003,2003
+whs-sichuan-panda,四川大熊猫栖息地,大熊猫栖息地,natural,world_heritage,7,103.20,30.80,列入年份,2006,2006
+whs-south-karst,中国南方喀斯特,南方喀斯特,natural,world_heritage,8,107.90,25.30,列入年份,2007,2007
+whs-sanqingshan,三清山国家公园,三清山,natural,world_heritage,9,118.07,28.90,列入年份,2008,2008
+whs-wuyishan,武夷山,武夷山,natural,world_heritage,10,117.67,27.75,列入年份,1999,1999
+whs-kokoxili,可可西里,可可西里,natural,world_heritage,11,92.40,35.50,列入年份,2017,2017
+whs-shennongjia,湖北神农架,神农架,natural,world_heritage,12,110.40,31.70,列入年份,2016,2016
+whs-fanjingshan,梵净山,梵净山,natural,world_heritage,13,108.65,27.90,列入年份,2018,2018
+whs-tianshan,新疆天山,天山,natural,world_heritage,14,86.00,43.00,列入年份,2013,2013
+whs-chengjiang,澄江化石遗址,澄江化石地,natural,world_heritage,15,102.90,24.70,列入年份,2012,2012
+whs-badan-jilin,巴丹吉林沙漠—沙山湖泊群,巴丹吉林沙漠,natural,world_heritage,16,102.20,39.60,列入年份,2024,2024
+cur-three-gorges,三峡大坝,三峡大坝,landmark,curated,1,111.00,30.82,装机容量 MW,22500,0
+cur-grand-canal,京杭大运河,大运河,landmark,curated,2,119.40,32.40,长度 km,1794,0
+cur-karez,坎儿井,坎儿井,landmark,curated,3,89.19,42.95,数量 条,1100,0
+cur-taipei-palace,台北故宫博物院,台北故宫,landmark,curated,4,121.548,25.102,馆藏文物 约 万件,70,0
+cur-sun-moon-lake,日月潭,日月潭,natural,curated,5,120.933,23.850,湖面海拔 m,748,0
+cur-alishan,阿里山,阿里山,natural,curated,6,120.798,23.515,大塔山海拔 m,2663,0
+cur-taroko,太鲁阁峡谷,太鲁阁,natural,curated,7,121.628,24.157,峡谷长度 约 km,20,0

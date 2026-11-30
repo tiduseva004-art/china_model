@@ -1,0 +1,9 @@
+[project]
+name = "china_model"
+version = "0.1.0"
+description = "A Civilization-style strategy-map visualizer of the real China (34 provincial-level regions)"
+requires-python = ">=3.11"
+dependencies = []  # standard library only, on purpose
+
+[tool.uv]
+package = false
