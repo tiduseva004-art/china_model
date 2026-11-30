@@ -1,3 +1,4 @@
+// Compact: 带进位修正(999,600 → "1.0M" 而非 "1000K")
 export function compact(n) {
   if (n == null || Number.isNaN(n)) return "–";
   const a = Math.abs(n);
@@ -7,6 +8,17 @@ export function compact(n) {
   if (a >= 1e3) return (n / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0$/, "") + "K";
   return String(Math.round(n));
 }
+// 进位修正:当 compact 输出以 1000 开头时升到下一个单位("1000K"→"1.0M")
+function _rollover(s, n) {
+  const m = /^-?1000(?:\.0+)?([KMBT])$/.exec(s);
+  if (!m) return s;
+  const UNITS = ["K", "M", "B", "T"];
+  const idx = UNITS.indexOf(m[1]);
+  const next = UNITS[idx + 1] || m[1] + "×2";
+  const factor = Math.pow(1000, idx + 2) / Math.pow(1000, idx + 1);
+  return (n > 0 ? "" : "−") + (Math.abs(n) / Math.pow(1000, idx + 2)).toFixed(1) + next;
+}
+export const compactR = (n) => _rollover(compact(n), n);
 
 // 美元 → 人民币：中文模式下按 window.__GDP_FX（main.js 从 nation.json 读取）折算显示。
 // 英文模式保持美元。汇率口径见 nation.json gdp_fx 与年鉴“产出”页注记。
@@ -38,9 +50,9 @@ export function yieldValue(y, v) {
 }
 
 export function popShort(n) {
-  if (n >= 1e7) return Math.round(n / 1e6) + "M";
-  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
-  return Math.round(n / 1e3) + "K";
+  if (n == null || Number.isNaN(n)) return "–";
+  const v = n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : `${n}`;
+  return _rollover(v, n) || v;
 }
 
 export const esc = (s) =>

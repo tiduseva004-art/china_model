@@ -20,7 +20,7 @@
 // blitted, so panning costs one drawImage per banner.
 import { css, luminance, shade } from "../color.js";
 import { drawIcon, hasIcon } from "../icons.js";
-import { compact, popShort } from "../ext/cityView/fmt.js"; // format.js plus a 1000K → 1.0M roll-over fix
+import { compactR as compact, popShort } from "../format.js"; // rollover 修正已在 format.js 内置
 import { isCapital } from "../world.js";
 import { cityIsDot } from "./art/city.js";
 
