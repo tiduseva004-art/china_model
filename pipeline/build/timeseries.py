@@ -60,6 +60,23 @@ def build() -> None:
         data[series_id] = by_state
         coverage[series_id] = sorted(available)
 
+    # 派生组合序列:城乡收入比 = 城镇收入 ÷ 农村收入(同年)
+    urban = data.get("income_urban", {})
+    rural = data.get("income_rural", {})
+    ratio_by_state = {}
+    ratio_years = set()
+    for nm in [s["name"] for s in states_out]:
+        u, r = urban.get(nm, {}), rural.get(nm, {})
+        vals = {}
+        for y in sorted(set(u) & set(r)):
+            if u[y] and r[y]:
+                vals[y] = round(u[y] / r[y], 4)
+                ratio_years.add(int(y))
+        ratio_by_state[nm] = vals
+    data["urban_rural_ratio"] = ratio_by_state
+    coverage["urban_rural_ratio"] = sorted(ratio_years)
+    SERIES["urban_rural_ratio"] = ("derived:income_urban/income_rural", 2018, 2024)
+
     # 时间轴整体年份范围 = 2015..2024(覆盖所有序列)
     all_years = list(range(2015, 2025))
 

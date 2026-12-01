@@ -12,11 +12,13 @@ let host = null;
 
 // lens_id → timeseries series_id(只有这些镜头支持时间回放)
 const LENS_SERIES = {
-  density: "population",     // 人口密度 ← 人口序列
-  income: "income",          // 居民收入
+  density: "population",         // 人口密度 ← 人口序列
+  income: "income",              // 居民收入
   electricity_pc: "electricity", // 人均用电
   consumption_rate: "consumption", // 消费率
-  home_price: null,          // 房价无序列,保持最新
+  farmland: "farmland",          // 耕地面积
+  urban_rural_ratio: "urban_rural_ratio", // 城乡收入比(组合序列,由 timeseries.py 派生)
+  home_price: null,              // 房价无序列,保持最新
 };
 
 export function initTimeline(data, { onYearChange: cb } = {}) {
