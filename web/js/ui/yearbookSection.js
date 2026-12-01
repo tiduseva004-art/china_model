@@ -242,7 +242,29 @@ function wireAnchors(host) {
 }
 const h4id = (id) => ` id="${SEC_PREFIX}${id}"`;
 
-export function yearbookSection(st, n) {
+// 十年走势(年鉴真实序列)
+function trendHtml(st, ctx) {
+  if (!ctx?.stateSeries || !ctx?.sparklineSVG) return "";
+  const name = ctx.stateName || st.name;
+  const defs = [
+    ["population", "人口", "pop", "#c9a45c"],
+    ["income", "居民收入", "income", "#9fd76a"],
+    ["electricity", "用电量", "electricity", "#7aa0c9"],
+    ["consumption", "消费支出", "consumption", "#c96a6a"],
+  ];
+  const rows = defs.map(([sid, label, ic, color]) => {
+    const vals = ctx.stateSeries(name, sid);
+    const spark = ctx.sparklineSVG(vals, { color });
+    if (!spark) return "";
+    const ys = Object.keys(vals).sort();
+    return `<div class="yb-trend-row"><span>${icon(ic, "•", { size: 12 })}${esc(label)}</span>${spark}<span class="muted">${ys[0]}–${ys[ys.length - 1]}</span></div>`;
+  }).filter(Boolean);
+  if (!rows.length) return "";
+  return `<h4 class="sp-h4"${h4id("trend")}>十年走势（年鉴真实序列）</h4><div class="yb-trend">${rows.join("")}
+    <p class="cv-note" style="font-size:11px">序列来自《中国统计年鉴 2025》多年份表；未收录年份不连线、不推算。</p></div>`;
+}
+
+export function yearbookSection(st, n, ctx) {
   const any = st.median_income != null || st.employed != null ||
     st.age_dependency != null || st.education || st.unemployment_insured != null ||
     st.population_2024 != null || st.industry_gdp || st.edu_schools || st.health ||
@@ -289,9 +311,9 @@ export function yearbookSection(st, n) {
   const NAV = [
     ["econ", "经济与行业"], ["emp", "就业"], ["income", "收入来源"],
     ["fiscal", "财政对外"], ["vital", "产业活力"], ["cons", "消费城乡"],
-    ["edu", "教育构成"], ["school", "在校生"], ["health", "医疗"], ["urban", "城市设施"],
+    ["edu", "教育构成"], ["school", "在校生"], ["health", "医疗"], ["urban", "城市设施"], ["trend", "十年走势"],
   ];
-  return `${anchorChips(NAV)}${parts.join("")}${industryGdpHtml(st)}${fiscalTradeHtml(st)}${vitalityHtml(st, n)}${industrySplitHtml(st)}${incomeSourceHtml(st)}${consumptionHtml(st, n)}${educationHtml(st)}${eduSchoolsHtml(st)}${healthHtml(st)}${cityFacilityHtml(st)}${gdpRow(st)}`;
+  return `${anchorChips(NAV)}${parts.join("")}${industryGdpHtml(st)}${fiscalTradeHtml(st)}${vitalityHtml(st, n)}${industrySplitHtml(st)}${incomeSourceHtml(st)}${consumptionHtml(st, n)}${educationHtml(st)}${eduSchoolsHtml(st)}${healthHtml(st)}${cityFacilityHtml(st)}${trendHtml(st, ctx)}${gdpRow(st)}`;
 }
 
 export { wireAnchors };

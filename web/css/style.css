@@ -292,6 +292,26 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 @container (max-width: 560px) {
   .lens-quick .lens-btn:not(.active) span, .res-toggle span { display: none; }
 }
+/* 时间轴回放:底部居中的紧凑控制条 */
+.timeline {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 58px; z-index: 40;
+  display: flex; align-items: center; gap: 10px; padding: 7px 14px;
+  background: rgba(18,16,12,.92); border: 1px solid rgba(201,164,92,.5); border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.5); color: var(--ink); font-size: 12px;
+}
+.timeline[hidden] { display: none; }
+.tl-play { background: rgba(201,164,92,.18); border: 1px solid rgba(201,164,92,.5); color: #e6c46e;
+  border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-size: 11px; line-height: 1; flex: none; }
+.tl-play:hover { background: rgba(201,164,92,.3); }
+.tl-year { font-weight: 700; color: #e6c46e; min-width: 38px; text-align: center; font-variant-numeric: tabular-nums; }
+.tl-range { width: 220px; accent-color: #c9a45c; cursor: pointer; }
+.tl-label { color: #a99e88; white-space: nowrap; }
+.tl-spark { display: block; margin: 4px 0; opacity: .85; }
+@media (max-width: 700px) {
+  .timeline { bottom: 52px; gap: 6px; padding: 6px 10px; }
+  .tl-range { width: 140px; }
+  .tl-label { display: none; }
+}
 .lens-dock { display: flex; align-items: center; gap: 4px; padding: 5px; max-width: 100%; min-width: 0; }
 .lens-quick { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .lens-quick::-webkit-scrollbar { display: none; }

@@ -19,6 +19,7 @@ import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./rend
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
+import { initTimeline, valuesForYear as timelineValues, stateSeries, sparklineSVG } from "./app/timeline.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
@@ -50,9 +51,10 @@ const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
 async function main() {
-  const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all([
+  const [world, cities, nation, lenses, sources, resources, statesData, timeseries] = await Promise.all([
     loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
     loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
+    loadJSON("timeseries", true),
   ]);
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
   // 人民币换算汇率（中文模式 money() 用；口径见 nation.json gdp_fx）
@@ -98,8 +100,22 @@ async function main() {
     requestDraw();
     url.schedule();
   });
+  // 时间轴状态(在 initTimeline 前声明,避免 TDZ)
+  let timelineApi = null;
+  const lensBaseValues = new Map(); // lens.id → 原始 values(避免年代值被反复覆盖)
+
   const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states });
   const help = initHelp();
+  // 时间轴:把 world 暴露给 timeline 模块(按格索引查省),初始化回放控件。
+  window.__dshWorld = w;
+  if (timeseries?.years?.length) {
+    timelineApi = initTimeline(timeseries, {
+      onYearChange: () => {
+        if (state.lens) { applyTimelineToLens(state.lens); applyLens(w, state.lens, state.band); requestDraw(); }
+        events.emit("timeline", timelineApi.year);
+      },
+    });
+  }
 
   // --- static layer cache ----------------------------------------------------------------------------------------
   // Tiles, glyphs, rivers, borders, labels and resources are rendered into an offscreen canvas covering the view
@@ -505,10 +521,20 @@ async function main() {
     requestAnimationFrame(() => { minimapQueued = false; minimap.rebuild(); });
   };
 
+  // 时间轴:年份变化时对支持序列的镜头重着色。缓存原始 values,每次基于原始值生成年代版。
+  function applyTimelineToLens(lens) {
+    if (!lens || !timelineApi) return;
+    if (!lensBaseValues.has(lens.id)) lensBaseValues.set(lens.id, lens.values);
+    const base = lensBaseValues.get(lens.id);
+    const eraValues = timelineValues({ ...lens, values: base }, timelineApi.year);
+    lens.values = eraValues || base;
+  }
+
   function setLens(lens) {
     const changed = lens !== state.lens;
     state.lens = lens;
     state.band = null;
+    applyTimelineToLens(lens);
     applyLens(w, lens, null);
     dock.render(lens, null);
     rebuildMinimap();
@@ -543,6 +569,7 @@ async function main() {
 
   const panelCtx = () => ({
     w, nation, states, cities,
+    stateSeries, sparklineSVG,
     onClose: () => clearSelection(),
     onPedia: () => pedia.open("产出"),
     onState: (idx) => selectState(idx, { fly: true }),
@@ -1166,10 +1193,14 @@ async function main() {
   }
   Object.assign(app, {
     // data. Optional files arrive via loadData(name) (and the "data" event); see docs/DATA_CONTRACTS.md.
-    data: { world, cities, states, nation, lenses: lensFile, resources, sources: sources || [], counties: null },
+    data: { world, cities, states, nation, lenses: lensFile, resources, sources: sources || [], counties: null, timeseries },
     loadData,
     loadCounties: () => loadData("counties"),
     w, cam, state, cityById, lensById,
+    // 时间轴
+    timeline: timelineApi,
+    stateSeries,
+    sparklineSVG,
     // drawing
     requestDraw,
     invalidate() { cache.key = null; invalidateHighlight(); requestDraw(); },

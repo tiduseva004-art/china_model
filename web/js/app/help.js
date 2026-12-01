@@ -19,6 +19,7 @@ const ROWS = [
     [["L", "Shift L"], "Next / previous lens"],
     [["Legend"], "Hover or drag the scale to show only that range"],
     [["R"], "Show or hide resources"],
+    [["Timeline"], "Drag the year slider 2015–2024 to replay real yearbook series; press ▶ to play"],
   ]],
   ["Panels", [
     [["?"], "This help"],

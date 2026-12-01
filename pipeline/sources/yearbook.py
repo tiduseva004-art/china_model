@@ -67,13 +67,18 @@ def _g(r, i):
 
 def _rows(raw, *, name_col=0, skip=()):
     """→ [(name, cells)]，跳过空行、skip 行名与不含数值的行（表头/表尾注）。
-    保留"全国"行（nation builder 取全国对照值用）。"""
+    保留"全国"行（nation builder 取全国对照值用）。
+    额外排除表头行：首列规范化后为"地区/地 区/地区名"等，且其后的数值列恰为年份数字
+    （多年度序列表会把表头年份当数值，导致 name='地区'、{'2018':2018.0} 的假记录）。"""
+    HEADER_NAMES = {"地区", "地区名", "地 区", "省市", "省 份"}
     out = []
     for row in raw:
         if name_col >= len(row) or row[name_col] is None:
             continue
         nm = _name(row[name_col])
         if not nm or nm in skip:
+            continue
+        if nm in HEADER_NAMES:
             continue
         if not any(isinstance(v, (int, float)) for v in row[name_col + 1:]):
             continue  # 表头行 / “单位：万人” / 表尾注

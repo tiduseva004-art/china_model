@@ -43,7 +43,7 @@ export function openStatePanel(idx, ctx) {
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
       st.yields && { title: "Yields · rank among provinces", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
-      { title: "统计年鉴指标（2024）", html: yearbookSection(st, n) },
+      { title: "统计年鉴指标（2024）", html: yearbookSection(st, n, { stateSeries: ctx.stateSeries, sparklineSVG: ctx.sparklineSVG, stateName: name }) },
       { title: "Biggest cities", html: cityRows },
       !hasEcon && { title: "Data", html: `<p class="muted">Province statistics are not in this data build (states.json is missing).</p>` },
     ],
