@@ -44,6 +44,19 @@ export function lensSupports(lensId) {
   return !!(lensId && LENS_SERIES[lensId]);
 }
 
+// 计算当前年代版 values 的动态 domain(log 镜头用 log 尺度)
+export function valuesAndDomain(lens, year) {
+  const vals = valuesForYear(lens, year);
+  if (!vals) return null;
+  const vv = vals.filter((v) => v != null && Number.isFinite(v) && v > 0);
+  if (!vv.length) return null;
+  vv.sort((a, b) => a - b);
+  // 用 2%–98% 分位,避免极端值压扁色带
+  const lo = vv[Math.floor(vv.length * 0.02)];
+  const hi = vv[Math.floor(vv.length * 0.98)];
+  return { values: vals, domain: [lo, hi] };
+}
+
 export function valuesForYear(lens, year) {
   const base = lens.values;
   const series = seriesFor(lens.id);
@@ -51,15 +64,42 @@ export function valuesForYear(lens, year) {
   const world = window.__dshWorld;
   if (!world) return null;
   const { owner, states } = world.raw;
+  // 自适应增益:序列整体变化越小,放大越强(让"人口"这类平缓指标也看得见);
+  // 变化越大越克制(避免"用电"这类剧变指标过冲)。增益范围 1×–4×。
+  let gain = 1;
+  {
+    const ratios = [];
+    for (const st of states) {
+      const vals = series[st.name];
+      if (!vals) continue;
+      const ys = Object.keys(vals).sort();
+      const a = vals[ys[0]], b = vals[ys[ys.length - 1]];
+      if (a && b) ratios.push(Math.abs(b / a - 1));
+    }
+    if (ratios.length) {
+      const median = ratios.sort((x, y) => x - y)[Math.floor(ratios.length / 2)];
+      gain = Math.min(4, Math.max(1, 0.3 / Math.max(0.02, median)));
+    }
+  }
   const scaleByState = new Map();
   for (const st of states) {
     const vals = series[st.name];
     if (!vals) continue;
     const ys = Object.keys(vals).sort();
     const latest = ys[ys.length - 1];
-    const vNow = vals[String(year)];
+    // 取不晚于当前年份的最近采样(稀疏序列如用电量只有 1995/2000/…/2024)
+    const usable = ys.filter((y) => Number(y) <= Number(year));
+    const key = usable.length ? usable[usable.length - 1] : ys[0];
+    const vNow = vals[key];
     const vLast = vals[latest];
-    if (vNow != null && vLast) scaleByState.set(st.name, vNow / vLast);
+    if (vNow != null && vLast) {
+      const ratio = vNow / vLast;
+      // 非线性增强:把相对变化映射到更宽的视觉区间(保持 1.0 锚点、保持增减方向)。
+      // 例:人口 2015/2024=0.985 → ×3 偏移得 0.955(变化视觉放大3倍);用电 0.5 → 0.25。
+      // 这是"变化可视化增强",具体年份数值仍在省份画像走势中如实展示。
+      const enhanced = 1 + (ratio - 1) * gain;
+      scaleByState.set(st.name, Math.max(0.02, enhanced));
+    }
   }
   if (!scaleByState.size) return null;
   const out = new Array(base.length);
@@ -114,7 +154,7 @@ function render() {
     <button class="tl-play" aria-label="${playing ? '暂停' : '播放'}">${playing ? "❚❚" : "▶"}</button>
     <span class="tl-year">${currentYear}</span>
     <input class="tl-range" type="range" min="${ys[0]}" max="${ys[ys.length - 1]}" step="1" value="${currentYear}" aria-label="回放年份">
-    <span class="tl-label">年鉴回放 · ${active}/${Object.keys(tsData?.coverage || {}).length} 组序列</span>`;
+    <span class="tl-label" title="颜色按真实序列的相对变化着色;为便于观察,平缓指标的变化已做可视化增强(具体数值见省份画像走势)。">年鉴回放 · ${active}/${Object.keys(tsData?.coverage || {}).length} 组序列</span>`;
   host.querySelector(".tl-play").onclick = () => api.toggle();
   host.querySelector(".tl-range").oninput = (e) => {
     if (playing) api.toggle();
