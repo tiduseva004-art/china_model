@@ -16,7 +16,7 @@ from ..core.store import load_interim, write_web
 from ..core.hexgrid import HexGrid
 import math as _m
 
-REQUIRES = ["world.json", "cities.json", "states.json", "yearbook_2025"]
+REQUIRES = ["world.json", "cities.json", "states.json", "timeseries.json", "yearbook_2025"]
 PRODUCES = ["lenses.json"]
 
 FX = 7.1429  # 2025 隐含汇率(USD→CNY 反折)
@@ -112,6 +112,32 @@ def build() -> None:
         "domain": robust_domain(dens_vals, 0.01, 0.995),
         "source": "census_cities",
         "values": dens_vals,
+    })
+
+    # === 人口增长率(2020→2024,红绿发散色带)===============================================
+    # 人口密度绝对值变化小(中位+1.9%),但增长率差异巨大(黑龙江-4.5% vs 海南+3.6%)
+    # ——增长率才是人口维度真正有信息量的指标。时间轴用 2015 基准的累计增长率序列。
+    growth_vals = [None] * N
+    try:
+        _ts = json.loads((WEB_DATA / "timeseries.json").read_text(encoding="utf-8"))
+        _gdata = _ts["data"]["population_growth"]
+        for i in range(N):
+            o = owner[i]
+            if o >= 0 and o < len(states):
+                v = _gdata.get(states[o]["name"], {}).get("2024")
+                if v is not None:
+                    growth_vals[i] = v
+    except (FileNotFoundError, KeyError):
+        growth_vals = province_fill(lambda s: s.get("population_change"))
+    lenses.append({
+        "id": "population_growth", "name": "人口增长率",
+        "icon": "pop", "emoji": "📈",
+        "description": "2020→2024 常住人口增长率(年鉴 2-5)。红=人口收缩(东北),绿=人口流入(沿海/海南)。时间轴回放切换为 2015 基准的累计增长率。",
+        "unit": "%", "format": "pct", "scale": "linear", "higher_is": "good", "allows_negative": True,
+        "ramp": ["#c9414a", "#e88a5c", "#f5f0e1", "#9fd76a", "#2d7a3a"],
+        "domain": [-0.15, 0.15],
+        "source": "yearbook_2025",
+        "values": growth_vals,
     })
 
     # === L5 人均 GDP(USD,log) ========================================================
@@ -490,7 +516,7 @@ def build() -> None:
         {"id": "education", "name": "科教", "icon": "l-school"},
         {"id": "nature", "name": "自然", "icon": "terrain"},
     ]
-    group_of = {"density": "population", "gdp_pc": "economy", "income": "livelihood",
+    group_of = {"density": "population", "population_growth": "population", "gdp_pc": "economy", "income": "livelihood",
                 "home_price": "economy", "college_density": "education",
                 "elevation": "nature", "terrain": "nature",
                 "temperature": "nature", "precipitation": "nature",

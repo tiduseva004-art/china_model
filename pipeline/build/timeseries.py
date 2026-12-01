@@ -77,6 +77,25 @@ def build() -> None:
     coverage["urban_rural_ratio"] = sorted(ratio_years)
     SERIES["urban_rural_ratio"] = ("derived:income_urban/income_rural", 2018, 2024)
 
+    # 派生序列:累计人口增长率 = (本年人口 ÷ 2015 基准 - 1)。
+    # 绝对值变化小、累计增长率差异大(黑龙江-14% vs 西藏+12%)——这是人口维度真正有信息量的指标。
+    # 2015 基准年=0,逐年累积到 2024,播放时能直观看到增长/收缩的积累过程。
+    pop = data.get("population", {})
+    growth_by_state = {}
+    growth_years = set()
+    for nm in [s["name"] for s in states_out]:
+        vals = pop.get(nm, {})
+        y0 = vals.get("2015")
+        gvals = {}
+        for y, v in vals.items():
+            if y0 and v:
+                gvals[y] = round(v / y0 - 1, 4)
+                growth_years.add(int(y))
+        growth_by_state[nm] = gvals
+    data["population_growth"] = growth_by_state
+    coverage["population_growth"] = sorted(growth_years)
+    SERIES["population_growth"] = ("derived:population/2015", 2015, 2024)
+
     # 时间轴整体年份范围 = 2015..2024(覆盖所有序列)
     all_years = list(range(2015, 2025))
 

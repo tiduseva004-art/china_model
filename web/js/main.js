@@ -545,11 +545,20 @@ async function main() {
       lens.values = orig.values; lens.ramp = orig.ramp; lens.domain = orig.domain; lens.scale = orig.scale; lens.format = orig.format; lens.name = orig.name;
     } else {
       // 历史年:变化率模式(红低于2024/绿高于2024),色差醒目
-      const varData = variationForLens(lens, year);
-      if (varData) {
-        lens.values = varData.values; lens.domain = varData.domain;
-        lens.ramp = VAR_RAMP; lens.scale = "linear"; lens.format = "pct";
-        lens.name = `${orig.name}·较2024`;
+      // 增长率镜头例外:序列值本身就是率,直接用原始值回放(保持红绿语义)
+      if (lens.id === "population_growth") {
+        const vals = timelineValues({ ...lens, values: orig.values }, year, true);
+        if (vals) {
+          lens.values = vals; lens.domain = orig.domain; lens.ramp = orig.ramp;
+          lens.scale = orig.scale; lens.format = orig.format; lens.name = `${orig.name}·${year}`;
+        }
+      } else {
+        const varData = variationForLens(lens, year);
+        if (varData) {
+          lens.values = varData.values; lens.domain = varData.domain;
+          lens.ramp = VAR_RAMP; lens.scale = "linear"; lens.format = "pct";
+          lens.name = `${orig.name}·较2024`;
+        }
       }
     }
   }

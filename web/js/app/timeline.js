@@ -13,6 +13,7 @@ let host = null;
 // lens_id → timeseries series_id(只有这些镜头支持时间回放)
 const LENS_SERIES = {
   density: "population",         // 人口密度 ← 人口序列
+  population_growth: "population_growth", // 人口增长率(已是率值,直接回放)
   income: "income",              // 居民收入
   electricity_pc: "electricity", // 人均用电
   consumption_rate: "consumption", // 消费率
@@ -90,13 +91,28 @@ export function valuesAndDomain(lens, year) {
   return { values: vals, domain: [lo, hi] };
 }
 
-export function valuesForYear(lens, year) {
+export function valuesForYear(lens, year, direct = false) {
   const base = lens.values;
   const series = seriesFor(lens.id);
   if (!series) return null;
   const world = window.__dshWorld;
   if (!world) return null;
   const { owner, states } = world.raw;
+  if (direct) {
+    // 直接模式:序列值即镜头值(如增长率),不做相对缩放
+    const out = new Array(base.length);
+    for (let i = 0; i < base.length; i++) {
+      const o = owner[i];
+      if (o < 0 || !states[o]) { out[i] = base[i]; continue; }
+      const vals = series[states[o].name];
+      if (!vals) { out[i] = null; continue; }
+      const ys = Object.keys(vals).sort();
+      const usable = ys.filter((y) => Number(y) <= Number(year));
+      const key = usable.length ? usable[usable.length - 1] : ys[0];
+      out[i] = vals[key] != null ? vals[key] : null;
+    }
+    return out;
+  }
   // 自适应增益:序列整体变化越小,放大越强(让"人口"这类平缓指标也看得见);
   // 变化越大越克制(避免"用电"这类剧变指标过冲)。增益范围 1×–4×。
   let gain = 1;

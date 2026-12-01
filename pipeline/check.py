@@ -531,8 +531,10 @@ def check_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None) -> No
             off = [i for i, v in enumerate(vals) if v is not None and ctx["owner"][i] < 0]
             if off:
                 r.fail(f"{what}: {len(off)} 个值落在非中国陆地格上（水/外国陆地格必须为 null）")
-        if lens["format"] == "pct" and any(is_num(v) and not -1e-9 <= v <= 1 + 1e-9 for v in vals):
-            r.fail(f"{what}: format pct but some values are outside 0..1 (pct lenses are fractions)")
+        # pct 帧通常是 0..1 比例;增长率/变化率镜头可为负值,允许 [-1, 1]
+        pct_lo = -1.0 if lens.get("allows_negative") else -1e-9
+        if lens["format"] == "pct" and any(is_num(v) and not pct_lo <= v <= 1 + 1e-9 for v in vals):
+            r.fail(f"{what}: format pct but some values are outside [{pct_lo}, 1]")
         if lens["format"] == "category":
             n = len(lens["categories"]) if isinstance(lens.get("categories"), list) else 0
             if any(is_num(v) and not (is_int(v) and 0 <= v < n) for v in vals):
