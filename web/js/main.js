@@ -19,7 +19,7 @@ import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./rend
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
-import { initTimeline, valuesForYear as timelineValues, stateSeries, sparklineSVG, lensSupports } from "./app/timeline.js";
+import { initTimeline, valuesForYear as timelineValues, stateSeries, sparklineSVG, lensSupports, variationForLens } from "./app/timeline.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
@@ -529,13 +529,29 @@ async function main() {
     requestAnimationFrame(() => { minimapQueued = false; minimap.rebuild(); });
   };
 
-  // 时间轴:年份变化时对支持序列的镜头重着色。缓存原始 values,每次基于原始值生成年代版。
+  // 时间轴:年份变化时对支持序列的镜头重着色。缓存原始 values/ramp/domain/scale。
+  const lensOriginal = new Map(); // lens.id → {values, ramp, domain, scale}
+  const VAR_RAMP = ["#c9414a", "#e88a5c", "#f5f0e1", "#9fd76a", "#2d7a3a"]; // 红(收缩)→白→绿(增长)
   function applyTimelineToLens(lens) {
     if (!lens || !timelineApi) return;
-    if (!lensBaseValues.has(lens.id)) lensBaseValues.set(lens.id, lens.values);
-    const base = lensBaseValues.get(lens.id);
-    const eraValues = timelineValues({ ...lens, values: base }, timelineApi.year);
-    lens.values = eraValues || base;
+    if (!lensOriginal.has(lens.id)) {
+      lensOriginal.set(lens.id, { values: lens.values, ramp: lens.ramp, domain: lens.domain, scale: lens.scale, format: lens.format, name: lens.name });
+    }
+    const orig = lensOriginal.get(lens.id);
+    const year = timelineApi.year;
+    const isLatest = year >= 2024;
+    if (isLatest) {
+      // 最新年:恢复原始镜头
+      lens.values = orig.values; lens.ramp = orig.ramp; lens.domain = orig.domain; lens.scale = orig.scale; lens.format = orig.format; lens.name = orig.name;
+    } else {
+      // 历史年:变化率模式(红低于2024/绿高于2024),色差醒目
+      const varData = variationForLens(lens, year);
+      if (varData) {
+        lens.values = varData.values; lens.domain = varData.domain;
+        lens.ramp = VAR_RAMP; lens.scale = "linear"; lens.format = "pct";
+        lens.name = `${orig.name}·较2024`;
+      }
+    }
   }
 
   function setLens(lens) {

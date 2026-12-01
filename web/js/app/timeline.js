@@ -46,6 +46,37 @@ export function lensSupports(lensId) {
   return !!(lensId && LENS_SERIES[lensId]);
 }
 
+// 变化率模式:直接算各省相对基准年(最新年)的变化百分比,配发散色带。
+// 这比"缩放原值"更醒目——收缩省红、增长省绿,细微变化也能一眼看出。
+export function variationForLens(lens, year) {
+  const series = seriesFor(lens.id);
+  if (!series) return null;
+  const world = window.__dshWorld;
+  if (!world) return null;
+  const { owner, states } = world.raw;
+  const changeByState = new Map();
+  for (const st of states) {
+    const vals = series[st.name];
+    if (!vals) continue;
+    const ys = Object.keys(vals).sort();
+    const baseline = vals[ys[ys.length - 1]];
+    const usable = ys.filter((y) => Number(y) <= Number(year));
+    const key = usable.length ? usable[usable.length - 1] : ys[0];
+    const v = vals[key];
+    if (v != null && baseline) changeByState.set(st.name, v / baseline - 1);
+  }
+  if (!changeByState.size) return null;
+  const changes = [...changeByState.values()].sort((a, b) => a - b);
+  const absMax = Math.max(Math.abs(changes[Math.floor(changes.length * 0.02)]),
+                          Math.abs(changes[Math.floor(changes.length * 0.98)]), 0.01);
+  const out = new Array(window.__dshWorld.grid.size);
+  for (let i = 0; i < out.length; i++) {
+    const o = owner[i];
+    out[i] = (o >= 0 && states[o]) ? (changeByState.get(states[o].name) ?? null) : null;
+  }
+  return { values: out, domain: [-absMax, absMax] };
+}
+
 // 计算当前年代版 values 的动态 domain(log 镜头用 log 尺度)
 export function valuesAndDomain(lens, year) {
   const vals = valuesForYear(lens, year);
@@ -80,7 +111,7 @@ export function valuesForYear(lens, year) {
     }
     if (ratios.length) {
       const median = ratios.sort((x, y) => x - y)[Math.floor(ratios.length / 2)];
-      gain = Math.min(4, Math.max(1, 0.3 / Math.max(0.02, median)));
+      gain = Math.min(12, Math.max(1, 0.35 / Math.max(0.01, median)));
     }
   }
   const scaleByState = new Map();
@@ -156,7 +187,7 @@ function render() {
     <button class="tl-play" aria-label="${playing ? '暂停' : '播放'}">${playing ? "❚❚" : "▶"}</button>
     <span class="tl-year">${currentYear}</span>
     <input class="tl-range" type="range" min="${ys[0]}" max="${ys[ys.length - 1]}" step="1" value="${currentYear}" aria-label="回放年份">
-    <span class="tl-label" title="颜色按真实序列的相对变化着色;为便于观察,平缓指标的变化已做可视化增强(具体数值见省份画像走势)。">年鉴回放 · ${active}/${Object.keys(tsData?.coverage || {}).length} 组序列</span>`;
+    <span class="tl-label" title="历史年份按『相对 2024 的变化率』着色:绿=当年高于2024,红=低于2024;回到2024恢复原指标色带。数值摘要见省份画像走势。">年鉴回放 · ${active}/${Object.keys(tsData?.coverage || {}).length} 组序列</span>`;
   host.querySelector(".tl-play").onclick = () => api.toggle();
   host.querySelector(".tl-range").oninput = (e) => {
     if (playing) api.toggle();

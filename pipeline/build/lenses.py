@@ -69,6 +69,15 @@ def build() -> None:
                             vals[nb] = v
         return vals
 
+    def robust_domain(vals, lo_q=0.02, hi_q=0.98):
+        """按分位数收窄 domain:极端值截断,多数数据铺满色带,色差更明显。"""
+        vs = sorted(v for v in vals if v is not None and v > 0)
+        if not vs:
+            return [0, 1]
+        lo = vs[min(len(vs) - 1, int(len(vs) * lo_q))]
+        hi = vs[min(len(vs) - 1, int(len(vs) * hi_q))]
+        return [max(lo, 0.1), max(hi, lo + 1)]
+
     def domain_of(vals):
         vs = [v for v in vals if v is not None and v > 0]
         if not vs:
@@ -97,8 +106,10 @@ def build() -> None:
         "icon": "pop", "emoji": "👥",
         "description": "七普市域人口 ÷ 格网邻近分配影响区面积(估算口径)。城市格为城市密度,其余为省均值。",
         "unit": "人/km²", "format": "int", "scale": "log", "higher_is": "neutral",
-        "ramp": ["#fff3c4", "#f0a84c", "#c9414a", "#8a1a1a"],
-        "domain": domain_of(dens_vals),
+        "ramp": ["#fef7e0", "#f7d98a", "#eda33c", "#d9602e", "#a51f1f", "#5c0d0d"],
+        # 收窄 domain 到 P1~P99.5:极端值(深圳 10814)截断到高端色,95%+ 数据铺满色带,
+        # 时间轴回放时省份间的细微变化才能看出色差。
+        "domain": robust_domain(dens_vals, 0.01, 0.995),
         "source": "census_cities",
         "values": dens_vals,
     })
