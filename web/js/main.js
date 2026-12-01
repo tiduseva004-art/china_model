@@ -19,7 +19,7 @@ import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./rend
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
-import { initTimeline, valuesForYear as timelineValues, stateSeries, sparklineSVG } from "./app/timeline.js";
+import { initTimeline, valuesForYear as timelineValues, stateSeries, sparklineSVG, lensSupports } from "./app/timeline.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
@@ -111,7 +111,15 @@ async function main() {
   if (timeseries?.years?.length) {
     timelineApi = initTimeline(timeseries, {
       onYearChange: () => {
-        if (state.lens) { applyTimelineToLens(state.lens); applyLens(w, state.lens, state.band); requestDraw(); }
+        // 当前镜头不支持回放(地形/房价等)→自动切到人口密度,让时间轴立刻可见
+        if (!state.lens || !lensSupports(state.lens.id)) {
+          const fallback = lensById.get("density");
+          if (fallback) setLens(fallback);
+        } else {
+          applyTimelineToLens(state.lens);
+          applyLens(w, state.lens, state.band);
+          requestDraw();
+        }
         events.emit("timeline", timelineApi.year);
       },
     });

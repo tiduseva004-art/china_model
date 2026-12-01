@@ -39,6 +39,11 @@ function seriesFor(lensId) {
 // 生成某年某镜头的 values 数组。
 // 关键:序列单位(万人/亿元/元)与镜头单位(人/km²、kWh、%)不同,不能直接替换。
 // 用"该年值 ÷ 最新年值"作缩放因子乘到镜头基准值上——保持单位与空间分布,只让相对变化驱动颜色。
+// 某镜头是否支持时间回放
+export function lensSupports(lensId) {
+  return !!(lensId && LENS_SERIES[lensId]);
+}
+
 export function valuesForYear(lens, year) {
   const base = lens.values;
   const series = seriesFor(lens.id);
@@ -103,11 +108,13 @@ function render() {
   if (!host) return;
   const ys = years();
   if (!ys.length) return;
+  // 当前年份有数据的序列数(给用户明确反馈:哪些指标在动)
+  const active = Object.entries(tsData?.coverage || {}).filter(([, yrs]) => yrs.includes(currentYear)).length;
   host.innerHTML = `
     <button class="tl-play" aria-label="${playing ? '暂停' : '播放'}">${playing ? "❚❚" : "▶"}</button>
     <span class="tl-year">${currentYear}</span>
     <input class="tl-range" type="range" min="${ys[0]}" max="${ys[ys.length - 1]}" step="1" value="${currentYear}" aria-label="回放年份">
-    <span class="tl-label">年鉴回放</span>`;
+    <span class="tl-label">年鉴回放 · ${active}/${Object.keys(tsData?.coverage || {}).length} 组序列</span>`;
   host.querySelector(".tl-play").onclick = () => api.toggle();
   host.querySelector(".tl-range").oninput = (e) => {
     if (playing) api.toggle();
