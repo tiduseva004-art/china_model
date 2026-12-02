@@ -531,7 +531,7 @@ async function main() {
 
   // 时间轴:年份变化时对支持序列的镜头重着色。缓存原始 values/ramp/domain/scale。
   const lensOriginal = new Map(); // lens.id → {values, ramp, domain, scale}
-  const VAR_RAMP = ["#c9414a", "#e88a5c", "#f5f0e1", "#9fd76a", "#2d7a3a"]; // 红(收缩)→白→绿(增长)
+  const VAR_RAMP = ["#2d7a3a", "#9fd76a", "#f5f0e1", "#e88a5c", "#c9414a"]; // 绿(负/收缩)→白→红(正/增长)
   function applyTimelineToLens(lens) {
     if (!lens || !timelineApi) return;
     if (!lensOriginal.has(lens.id)) {
