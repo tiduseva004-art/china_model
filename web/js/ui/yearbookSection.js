@@ -257,11 +257,24 @@ function trendHtml(st, ctx) {
     const spark = ctx.sparklineSVG(vals, { color });
     if (!spark) return "";
     const ys = Object.keys(vals).sort();
-    return `<div class="yb-trend-row"><span>${icon(ic, "•", { size: 12 })}${esc(label)}</span>${spark}<span class="muted">${ys[0]}–${ys[ys.length - 1]}</span></div>`;
+    // 复合增长率 CAGR = (末年/首年)^(1/年数) - 1(跳过空年份,按实际跨度算)
+    const pairs = ys.map((y) => [y, vals[y]]).filter(([, v]) => v != null && Number.isFinite(v) && v > 0);
+    let cagrTxt = "";
+    if (pairs.length >= 2) {
+      const [y0, v0] = pairs[0];
+      const [y1, v1] = pairs[pairs.length - 1];
+      const span = Number(y1) - Number(y0);
+      if (span > 0 && v0 > 0) {
+        const cagr = Math.pow(v1 / v0, 1 / span) - 1;
+        const cls = cagr >= 0 ? "good" : "bad";
+        cagrTxt = `<span class="cmp ${cls}">${cagr >= 0 ? "▲" : "▼"}${Math.abs(cagr * 100).toFixed(1)}%/年</span>`;
+      }
+    }
+    return `<div class="yb-trend-row"><span>${icon(ic, "•", { size: 12 })}${esc(label)}</span>${spark}<span class="muted">${ys[0]}–${ys[ys.length - 1]}</span>${cagrTxt}</div>`;
   }).filter(Boolean);
   if (!rows.length) return "";
   return `<h4 class="sp-h4"${h4id("trend")}>十年走势（年鉴真实序列）</h4><div class="yb-trend">${rows.join("")}
-    <p class="cv-note" style="font-size:11px">序列来自《中国统计年鉴 2025》多年份表；未收录年份不连线、不推算。</p></div>`;
+    <p class="cv-note" style="font-size:11px">序列来自《中国统计年鉴 2025》多年份表；未收录年份不连线、不推算。▲%/年 = 复合增长率(CAGR)。</p></div>`;
 }
 
 export function yearbookSection(st, n, ctx) {
