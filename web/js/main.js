@@ -19,7 +19,7 @@ import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./rend
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
-import { initTimeline, valuesForYear as timelineValues, stateSeries, sparklineSVG, lensSupports, variationForLens } from "./app/timeline.js";
+import { initTimeline, valuesForYear as timelineValues, stateSeries, sparklineSVG, lensSupports } from "./app/timeline.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
@@ -531,7 +531,6 @@ async function main() {
 
   // 时间轴:年份变化时对支持序列的镜头重着色。缓存原始 values/ramp/domain/scale。
   const lensOriginal = new Map(); // lens.id → {values, ramp, domain, scale}
-  const VAR_RAMP = ["#2d7a3a", "#9fd76a", "#f5f0e1", "#e88a5c", "#c9414a"]; // 绿(负/收缩)→白→红(正/增长)
   function applyTimelineToLens(lens) {
     if (!lens || !timelineApi) return;
     if (!lensOriginal.has(lens.id)) {
@@ -544,21 +543,14 @@ async function main() {
       // 最新年:恢复原始镜头
       lens.values = orig.values; lens.ramp = orig.ramp; lens.domain = orig.domain; lens.scale = orig.scale; lens.format = orig.format; lens.name = orig.name;
     } else {
-      // 历史年:变化率模式(红低于2024/绿高于2024),色差醒目
-      // 增长率镜头例外:序列值本身就是率,直接用原始值回放(保持红绿语义)
-      if (lens.id === "population_growth") {
-        const vals = timelineValues({ ...lens, values: orig.values }, year, true);
-        if (vals) {
-          lens.values = vals; lens.domain = orig.domain; lens.ramp = orig.ramp;
-          lens.scale = orig.scale; lens.format = orig.format; lens.name = `${orig.name}·${year}`;
-        }
-      } else {
-        const varData = variationForLens(lens, year);
-        if (varData) {
-          lens.values = varData.values; lens.domain = varData.domain;
-          lens.ramp = VAR_RAMP; lens.scale = "linear"; lens.format = "pct";
-          lens.name = `${orig.name}·较2024`;
-        }
+      // 历史年:按序列相对变化缩放原始值,镜头始终显示该指标在当年的数值本身(保持单位与色带语义)。
+      // population_growth 的序列值本身就是率 → 直接模式;其余镜头用相对缩放保持单位。
+      const vals = timelineValues({ ...lens, values: orig.values }, year, lens.id === "population_growth");
+      if (vals) {
+        lens.values = vals;
+        lens.domain = orig.domain; lens.ramp = orig.ramp;
+        lens.scale = orig.scale; lens.format = orig.format;
+        lens.name = `${orig.name}·${year}`;
       }
     }
   }

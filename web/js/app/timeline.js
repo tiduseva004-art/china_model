@@ -203,7 +203,7 @@ function render() {
     <button class="tl-play" aria-label="${playing ? '暂停' : '播放'}">${playing ? "❚❚" : "▶"}</button>
     <span class="tl-year">${currentYear}</span>
     <input class="tl-range" type="range" min="${ys[0]}" max="${ys[ys.length - 1]}" step="1" value="${currentYear}" aria-label="回放年份">
-    <span class="tl-label" title="历史年份按『相对 2024 的变化率』着色:绿=当年高于2024,红=低于2024;回到2024恢复原指标色带。数值摘要见省份画像走势。">年鉴回放 · ${active}/${Object.keys(tsData?.coverage || {}).length} 组序列</span>`;
+    <span class="tl-label" title="历史年份按真实序列回放:镜头显示该年份的指标数值(按相对变化缩放,单位不变),色带统一为红=大数、蓝绿=小数;回到2024恢复原始数值。具体数字见省份画像走势。">年鉴回放 · ${active}/${Object.keys(tsData?.coverage || {}).length} 组序列</span>`;
   host.querySelector(".tl-play").onclick = () => api.toggle();
   host.querySelector(".tl-range").oninput = (e) => {
     if (playing) api.toggle();
